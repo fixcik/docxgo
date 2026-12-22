@@ -9,7 +9,6 @@ package core
 import (
 	"github.com/mmonterroca/docxgo/v2/domain"
 	"github.com/mmonterroca/docxgo/v2/internal/manager"
-	"github.com/mmonterroca/docxgo/v2/pkg/constants"
 	"github.com/mmonterroca/docxgo/v2/pkg/errors"
 )
 
@@ -308,8 +307,8 @@ type tableCell struct {
 func NewTableCell(row *tableRow, id string, idGen *manager.IDGenerator, relManager *manager.RelationshipManager, mediaManager *manager.MediaManager) domain.TableCell {
 	return &tableCell{
 		id:                id,
-		paragraphs:        make([]domain.Paragraph, 0, constants.DefaultParagraphCapacity),
-		tables:            make([]domain.Table, 0, 1),
+		paragraphs:        nil,
+		tables:            nil,
 		width:             0, // Auto width
 		verticalAlignment: domain.VerticalAlignTop,
 		borders:           domain.TableBorders{},

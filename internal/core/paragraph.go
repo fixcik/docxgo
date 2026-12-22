@@ -86,9 +86,9 @@ type paragraph struct {
 func NewParagraph(id string, idGen IDGenerator, relManager *manager.RelationshipManager, mediaManager *manager.MediaManager) domain.Paragraph {
 	return &paragraph{
 		id:            id,
-		runs:          make([]domain.Run, 0, constants.DefaultRunCapacity),
-		fields:        make([]domain.Field, 0, 4),
-		images:        make([]domain.Image, 0, 4),
+		runs:          nil,
+		fields:        nil,
+		images:        nil,
 		alignment:     domain.AlignmentLeft,
 		indent:        domain.Indentation{},
 		spacingBefore: constants.DefaultParagraphSpacing,
