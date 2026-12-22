@@ -1862,6 +1862,17 @@ func (s *DocumentSerializer) serializeParagraphStyleProperties(style domain.Styl
 		}
 	}
 
+	if ps, ok := style.(interface{ LineSpacing() int }); ok {
+		if line := ps.LineSpacing(); line > 0 && (line != constants.DefaultLineSpacing || styleSet(style, domain.StylePropLineSpacing)) {
+			if props.Spacing == nil {
+				props.Spacing = &xml.StyleSpacing{}
+			}
+			props.Spacing.Line = &line
+			props.Spacing.LineRule = constants.LineSpacingRuleAuto
+			hasProps = true
+		}
+	}
+
 	if ps, ok := style.(interface{ KeepNext() bool }); ok {
 		if ps.KeepNext() {
 			props.KeepNext = &struct{}{}
@@ -1878,19 +1889,24 @@ func (s *DocumentSerializer) serializeParagraphStyleProperties(style domain.Styl
 
 	if ps, ok := style.(interface{ Indentation() domain.Indentation }); ok {
 		indent := ps.Indentation()
-		if indent.Left != 0 || indent.Right != 0 || indent.FirstLine != 0 || indent.Hanging != 0 {
+		set := styleSet(style, domain.StylePropIndentation)
+		if set || indent.Left != 0 || indent.Right != 0 || indent.FirstLine != 0 || indent.Hanging != 0 {
 			props.Indentation = &xml.StyleIndentation{
-				Left:      intPtrIfNotZero(indent.Left),
-				Right:     intPtrIfNotZero(indent.Right),
-				FirstLine: intPtrIfNotZero(indent.FirstLine),
-				Hanging:   intPtrIfNotZero(indent.Hanging),
+				Left:    explicitOrNonZero(indent.Left, set),
+				Right:   explicitOrNonZero(indent.Right, set),
+				Hanging: intPtrIfNotZero(indent.Hanging),
+			}
+			// firstLine and hanging are mutually exclusive: an explicit zero
+			// goes into firstLine only when there is no hanging indent.
+			if indent.Hanging == 0 {
+				props.Indentation.FirstLine = explicitOrNonZero(indent.FirstLine, set)
 			}
 			hasProps = true
 		}
 	}
 
 	if ps, ok := style.(interface{ Alignment() domain.Alignment }); ok {
-		if align := ps.Alignment(); align != domain.AlignmentLeft {
+		if align := ps.Alignment(); align != domain.AlignmentLeft || styleSet(style, domain.StylePropAlignment) {
 			props.Alignment = &xml.Alignment{Val: s.paraSerializer.alignmentToString(align)}
 			hasProps = true
 		}

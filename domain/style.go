@@ -122,10 +122,11 @@ type ParagraphStyle interface {
 	// SetSpacingAfter sets spacing after paragraph.
 	SetSpacingAfter(twips int) error
 
-	// LineSpacing returns the line spacing value.
+	// LineSpacing returns the line spacing in 240ths of a line.
 	LineSpacing() int
 
-	// SetLineSpacing sets the line spacing.
+	// SetLineSpacing sets the line spacing in 240ths of a line (240 is
+	// single, 360 is one and a half).
 	SetLineSpacing(value int) error
 
 	// Indentation returns the paragraph indentation.

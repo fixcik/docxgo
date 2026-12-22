@@ -208,6 +208,7 @@ func (ps *paragraphStyle) SetAlignment(align domain.Alignment) error {
 	ps.mu.Lock()
 	defer ps.mu.Unlock()
 	ps.alignment = align
+	ps.set |= domain.StylePropAlignment
 	return nil
 }
 
@@ -282,6 +283,7 @@ func (ps *paragraphStyle) SetLineSpacing(value int) error {
 	ps.mu.Lock()
 	defer ps.mu.Unlock()
 	ps.lineSpacing = value
+	ps.set |= domain.StylePropLineSpacing
 	return nil
 }
 
@@ -297,6 +299,7 @@ func (ps *paragraphStyle) SetIndentation(indent domain.Indentation) error {
 	ps.mu.Lock()
 	defer ps.mu.Unlock()
 	ps.indentation = indent
+	ps.set |= domain.StylePropIndentation
 	return nil
 }
 

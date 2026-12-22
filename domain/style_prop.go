@@ -12,4 +12,7 @@ const (
 	StylePropItalic
 	StylePropSpacingBefore
 	StylePropSpacingAfter
+	StylePropLineSpacing
+	StylePropAlignment
+	StylePropIndentation
 )
