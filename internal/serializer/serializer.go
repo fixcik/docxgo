@@ -711,12 +711,7 @@ func (s *ParagraphSerializer) serializeProperties(para domain.Paragraph) *xml.Pa
 	// Borders
 	borders := para.Borders()
 	if s.hasBorders(borders) {
-		props.Borders = &xml.ParagraphBorders{
-			Top:    s.serializeBorder(borders.Top),
-			Bottom: s.serializeBorder(borders.Bottom),
-			Left:   s.serializeBorder(borders.Left),
-			Right:  s.serializeBorder(borders.Right),
-		}
+		props.Borders = s.serializeBorders(borders)
 	}
 
 	// Shading: w:val="clear" draws no pattern, so w:fill is the colour a
@@ -766,6 +761,15 @@ func (s *ParagraphSerializer) hasBorders(borders domain.ParagraphBorders) bool {
 		borders.Right.Style != domain.BorderNone
 }
 
+func (s *ParagraphSerializer) serializeBorders(borders domain.ParagraphBorders) *xml.ParagraphBorders {
+	return &xml.ParagraphBorders{
+		Top:    s.serializeBorder(borders.Top),
+		Left:   s.serializeBorder(borders.Left),
+		Bottom: s.serializeBorder(borders.Bottom),
+		Right:  s.serializeBorder(borders.Right),
+	}
+}
+
 func (s *ParagraphSerializer) serializeBorder(border domain.BorderStyle) *xml.Border {
 	if border.Style == domain.BorderNone {
 		return nil
@@ -775,6 +779,7 @@ func (s *ParagraphSerializer) serializeBorder(border domain.BorderStyle) *xml.Bo
 		Val:   s.borderStyleToString(border.Style),
 		Color: color.ToHex(border.Color),
 		Sz:    border.Width,
+		Space: border.Space,
 	}
 }
 
@@ -1238,6 +1243,7 @@ func (s *TableSerializer) serializeBorder(border domain.BorderStyle) *xml.Border
 	return &xml.Border{
 		Val:   s.borderLineStyleToString(border.Style),
 		Sz:    border.Width,
+		Space: border.Space,
 		Color: color.ToHex(border.Color),
 	}
 }
@@ -1887,6 +1893,22 @@ func (s *DocumentSerializer) serializeParagraphStyleProperties(style domain.Styl
 		}
 	}
 
+	if ps, ok := style.(interface {
+		Borders() domain.ParagraphBorders
+	}); ok {
+		if borders := ps.Borders(); s.paraSerializer.hasBorders(borders) {
+			props.Borders = s.paraSerializer.serializeBorders(borders)
+			hasProps = true
+		}
+	}
+
+	if ps, ok := style.(interface{ Shading() (domain.Color, bool) }); ok {
+		if fill, set := ps.Shading(); set {
+			props.Shading = &xml.Shading{Val: "clear", Color: "auto", Fill: color.ToHex(fill)}
+			hasProps = true
+		}
+	}
+
 	if ps, ok := style.(interface{ Indentation() domain.Indentation }); ok {
 		indent := ps.Indentation()
 		set := styleSet(style, domain.StylePropIndentation)
@@ -2065,8 +2087,9 @@ func (s *DocumentSerializer) serializeTableStyleProperties(style domain.Style) *
 
 func (s *DocumentSerializer) serializeStyleBorder(border domain.BorderStyle) *xml.Border {
 	b := &xml.Border{
-		Val: s.borderLineStyleToString(border.Style),
-		Sz:  border.Width,
+		Val:   s.borderLineStyleToString(border.Style),
+		Sz:    border.Width,
+		Space: border.Space,
 	}
 	// Use "auto" for zero-value color (black), otherwise convert to hex
 	if border.Color == (domain.Color{}) {

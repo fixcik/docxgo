@@ -3016,6 +3016,11 @@ func parseBorder(elem *Element) domain.BorderStyle {
 			border.Width = n
 		}
 	}
+	if space, ok := getWordAttr(elem, "space"); ok {
+		if n, err := strconv.Atoi(space); err == nil && n > 0 {
+			border.Space = n
+		}
+	}
 	if c, ok := getWordAttr(elem, "color"); ok && c != "" && !strings.EqualFold(c, "auto") {
 		if clr, err := pkgcolor.FromHex(c); err == nil {
 			border.Color = clr

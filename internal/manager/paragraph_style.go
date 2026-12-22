@@ -34,6 +34,8 @@ type paragraphStyle struct {
 	keepLines       bool
 	pageBreakBefore bool
 	outlineLevel    int
+	borders         domain.ParagraphBorders
+	shading         *domain.Color
 	runBold         bool
 	runItalic       bool
 	runUnderline    domain.UnderlineStyle
@@ -369,6 +371,58 @@ func (ps *paragraphStyle) SetOutlineLevel(level int) error {
 	ps.mu.Lock()
 	defer ps.mu.Unlock()
 	ps.outlineLevel = level
+	return nil
+}
+
+// Borders returns the paragraph borders.
+func (ps *paragraphStyle) Borders() domain.ParagraphBorders {
+	ps.mu.RLock()
+	defer ps.mu.RUnlock()
+	return ps.borders
+}
+
+// SetBorders sets the paragraph borders.
+func (ps *paragraphStyle) SetBorders(borders domain.ParagraphBorders) error {
+	for _, side := range []domain.BorderStyle{borders.Top, borders.Left, borders.Bottom, borders.Right} {
+		if side.Width < 0 {
+			return errors.NewValidationError(
+				"ParagraphStyle.SetBorders",
+				"border.Width",
+				side.Width,
+				"border width cannot be negative",
+			)
+		}
+		if side.Space < 0 || side.Space > constants.MaxBorderSpace {
+			return errors.NewValidationError(
+				"ParagraphStyle.SetBorders",
+				"border.Space",
+				side.Space,
+				"border space must be 0-31 points",
+			)
+		}
+	}
+
+	ps.mu.Lock()
+	defer ps.mu.Unlock()
+	ps.borders = borders
+	return nil
+}
+
+// Shading returns the background fill and whether one is set.
+func (ps *paragraphStyle) Shading() (domain.Color, bool) {
+	ps.mu.RLock()
+	defer ps.mu.RUnlock()
+	if ps.shading == nil {
+		return domain.Color{}, false
+	}
+	return *ps.shading, true
+}
+
+// SetShading sets the background fill.
+func (ps *paragraphStyle) SetShading(fill domain.Color) error {
+	ps.mu.Lock()
+	defer ps.mu.Unlock()
+	ps.shading = &fill
 	return nil
 }
 

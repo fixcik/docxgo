@@ -94,6 +94,8 @@ type StyleParagraphProperties struct {
 	KeepNext        *struct{}         `xml:"w:keepNext,omitempty"`
 	KeepLines       *struct{}         `xml:"w:keepLines,omitempty"`
 	PageBreakBefore *struct{}         `xml:"w:pageBreakBefore,omitempty"`
+	Borders         *ParagraphBorders `xml:"w:pBdr,omitempty"`
+	Shading         *Shading          `xml:"w:shd,omitempty"`
 	Spacing         *StyleSpacing     `xml:"w:spacing,omitempty"`
 	Indentation     *StyleIndentation `xml:"w:ind,omitempty"`
 	Alignment       *Alignment        `xml:"w:jc,omitempty"`

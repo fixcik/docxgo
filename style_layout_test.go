@@ -86,3 +86,98 @@ func TestParagraphStyle_UnsetLayoutIsOmitted(t *testing.T) {
 		t.Errorf("style with nothing set must not contain w:pPr, got:\n%s", frag)
 	}
 }
+
+// Borders and shading of a style come in schema order: Word reads pBdr and shd
+// before spacing, and the sides of pBdr as top, left, bottom, right.
+func TestParagraphStyle_BordersAndShadingAreWritten(t *testing.T) {
+	line := func(width, space int) domain.BorderStyle {
+		return domain.BorderStyle{Style: domain.BorderSingle, Width: width, Space: space, Color: domain.Color{R: 0x1F, G: 0x38, B: 0x64}}
+	}
+	frag := styleXML(t, "Custom", customStyle(func(s domain.ParagraphStyle) error {
+		if err := s.SetShading(domain.ColorWhite); err != nil {
+			return err
+		}
+		if err := s.SetSpacingBefore(120); err != nil {
+			return err
+		}
+		return s.SetBorders(domain.ParagraphBorders{Top: line(4, 1), Bottom: line(8, 0), Left: line(12, 10), Right: line(16, 31)})
+	}))
+	pos := 0
+	for _, want := range []string{
+		`<w:pBdr>`,
+		`<w:top w:val="single" w:sz="4" w:space="1" w:color="1F3864">`,
+		`<w:left w:val="single" w:sz="12" w:space="10" w:color="1F3864">`,
+		`<w:bottom w:val="single" w:sz="8" w:color="1F3864">`,
+		`<w:right w:val="single" w:sz="16" w:space="31" w:color="1F3864">`,
+		`<w:shd w:val="clear" w:color="auto" w:fill="FFFFFF">`,
+		`<w:spacing w:before="120">`,
+	} {
+		i := strings.Index(frag[pos:], want)
+		if i < 0 {
+			t.Fatalf("expected %s after offset %d, got:\n%s", want, pos, frag)
+		}
+		pos += i
+	}
+}
+
+func TestParagraphStyle_SideWithoutBorderIsOmitted(t *testing.T) {
+	frag := styleXML(t, "Custom", customStyle(func(s domain.ParagraphStyle) error {
+		return s.SetBorders(domain.ParagraphBorders{Bottom: domain.BorderStyle{Style: domain.BorderSingle, Width: 6}})
+	}))
+	for _, side := range []string{"<w:top ", "<w:left ", "<w:right "} {
+		if strings.Contains(frag, side) {
+			t.Errorf("style must not contain %s, got:\n%s", side, frag)
+		}
+	}
+}
+
+func TestParagraphStyle_InvalidBordersAreRejected(t *testing.T) {
+	for name, side := range map[string]domain.BorderStyle{
+		"negative width": {Style: domain.BorderSingle, Width: -1},
+		"negative space": {Style: domain.BorderSingle, Space: -1},
+		"space over 31":  {Style: domain.BorderSingle, Space: 32},
+	} {
+		for i := 0; i < 4; i++ {
+			sides := make([]domain.BorderStyle, 4)
+			sides[i] = side
+			style := NewParagraphStyle("Custom", "Custom")
+			err := style.SetBorders(domain.ParagraphBorders{Top: sides[0], Left: sides[1], Bottom: sides[2], Right: sides[3]})
+			if err == nil {
+				t.Errorf("%s on side %d: SetBorders succeeded, want an error", name, i)
+			}
+		}
+	}
+}
+
+func TestParagraphStyle_ShadingIsUnsetByDefault(t *testing.T) {
+	style := NewParagraphStyle("Custom", "Custom")
+	if fill, ok := style.Shading(); ok {
+		t.Errorf("Shading() = %v, true on a new style, want unset", fill)
+	}
+	if err := style.SetShading(domain.ColorBlack); err != nil {
+		t.Fatalf("SetShading: %v", err)
+	}
+	if fill, ok := style.Shading(); !ok || fill != domain.ColorBlack {
+		t.Errorf("Shading() = %v, %v, want black, true", fill, ok)
+	}
+}
+
+// The space of a table border survives opening and saving the document.
+func TestBorderSpace_RoundTripsOnATable(t *testing.T) {
+	doc := NewDocument()
+	table, err := doc.AddTable(1, 1)
+	if err != nil {
+		t.Fatalf("AddTable: %v", err)
+	}
+	want := domain.BorderStyle{Style: domain.BorderSingle, Width: 4, Space: 7, Color: domain.Color{R: 0x33}}
+	if err := table.SetBorders(domain.TableLevelBorders{Top: want}); err != nil {
+		t.Fatalf("SetBorders: %v", err)
+	}
+	opened, err := OpenDocumentFromBytes(writeDocx(t, doc))
+	if err != nil {
+		t.Fatalf("OpenDocumentFromBytes: %v", err)
+	}
+	if got := opened.Tables()[0].Borders().Top; got != want {
+		t.Errorf("top border = %+v, want %+v", got, want)
+	}
+}

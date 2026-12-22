@@ -159,6 +159,19 @@ type ParagraphStyle interface {
 	// SetOutlineLevel sets the outline level.
 	SetOutlineLevel(level int) error
 
+	// Borders returns the paragraph borders.
+	Borders() ParagraphBorders
+
+	// SetBorders sets the paragraph borders. A side left at BorderNone is
+	// omitted and inherited from the parent style.
+	SetBorders(borders ParagraphBorders) error
+
+	// Shading returns the background fill and whether one is set.
+	Shading() (Color, bool)
+
+	// SetShading sets the background fill.
+	SetShading(fill Color) error
+
 	// Default run formatting (character properties applied to runs in this style)
 
 	// Bold returns whether the default run is bold.

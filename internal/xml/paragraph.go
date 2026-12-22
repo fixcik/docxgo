@@ -63,11 +63,12 @@ type ParagraphProperties struct {
 }
 
 // ParagraphBorders represents w:pBdr element (paragraph borders).
+// Element order follows CT_PBdr: top, left, bottom, right.
 type ParagraphBorders struct {
 	XMLName xml.Name `xml:"w:pBdr"`
 	Top     *Border  `xml:"w:top,omitempty"`
-	Bottom  *Border  `xml:"w:bottom,omitempty"`
 	Left    *Border  `xml:"w:left,omitempty"`
+	Bottom  *Border  `xml:"w:bottom,omitempty"`
 	Right   *Border  `xml:"w:right,omitempty"`
 }
 

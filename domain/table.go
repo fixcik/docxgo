@@ -231,6 +231,7 @@ type BorderStyle struct {
 	Style BorderLineStyle
 	Width int // Width in eighths of a point
 	Color Color
+	Space int // Distance from the text in points (0-31)
 }
 
 // BorderLineStyle represents border line styles.

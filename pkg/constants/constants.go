@@ -189,6 +189,9 @@ const (
 	MinFontSize = 2    // 1pt
 	MaxFontSize = 3276 // 1638pt
 
+	// MaxBorderSpace is the largest distance from a border to the text (in points)
+	MaxBorderSpace = 31
+
 	// Indentation limits (in twips)
 	MinIndent = -31680 // -22 inches
 	MaxIndent = 31680  // 22 inches
