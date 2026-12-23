@@ -225,6 +225,39 @@ func TestConsolidateRuns_DifferentLanguage(t *testing.T) {
 	}
 }
 
+// A shaded run stays apart from its unshaded neighbors, and two different
+// fills stay apart from each other; black is a fill, not "unset".
+func TestConsolidateRuns_DifferentShading(t *testing.T) {
+	doc := core.NewDocument()
+	para, _ := doc.AddParagraph()
+
+	add := func(text string, fill *domain.Color) {
+		r, _ := para.AddRun()
+		_ = r.SetText(text)
+		if fill != nil {
+			if err := r.SetShading(*fill); err != nil {
+				t.Fatalf("SetShading: %v", err)
+			}
+		}
+	}
+	add("plain ", nil)
+	add("black ", &domain.Color{})
+	add("green", &domain.Color{G: 0xFF})
+	add(" and ", &domain.Color{G: 0xFF})
+
+	if err := ConsolidateRuns(para); err != nil {
+		t.Fatalf("ConsolidateRuns: %v", err)
+	}
+
+	runs := para.Runs()
+	if len(runs) != 3 {
+		t.Fatalf("expected 3 runs, got %d", len(runs))
+	}
+	if got := runs[2].Text(); got != "green and " {
+		t.Errorf("runs with the same fill are merged, got %q", got)
+	}
+}
+
 func TestConsolidateRuns_DifferentCaps(t *testing.T) {
 	doc := core.NewDocument()
 	para, _ := doc.AddParagraph()

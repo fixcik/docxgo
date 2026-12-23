@@ -153,6 +153,11 @@ func (s *RunSerializer) serializeProperties(run domain.Run) *xml.RunProperties {
 		}
 	}
 
+	// Shading, in the same form as for a paragraph.
+	if fill, ok := run.Shading(); ok {
+		props.Shading = &xml.Shading{Val: "clear", Color: "auto", Fill: color.ToHex(fill)}
+	}
+
 	// Language override — falls back to the document default (SerializeStyles)
 	// when unset, same Val/EastAsia/Bidi shape.
 	if lang := run.Language(); lang != nil {

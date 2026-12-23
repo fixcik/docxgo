@@ -72,6 +72,16 @@ type Run interface {
 	// SetHighlight sets the highlight color.
 	SetHighlight(color HighlightColor) error
 
+	// Shading returns the run's background fill and whether one is set.
+	Shading() (Color, bool)
+
+	// SetShading paints the run's background with a flat fill of any RGB
+	// colour, written as <w:shd w:val="clear" w:color="auto"
+	// w:fill="RRGGBB"/>. Unlike SetHighlight it is not limited to Word's
+	// highlighter palette. The colour is written even when it is black.
+	// Opening a document does not read run shading back.
+	SetShading(fill Color) error
+
 	// Language returns the run's language override, or nil if unset — in
 	// which case the run inherits the document's default proofing language
 	// (see Document.SetLanguage). Mutating the returned value has no effect

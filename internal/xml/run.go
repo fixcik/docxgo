@@ -39,6 +39,7 @@ type RunProperties struct {
 	SizeCS    *HalfPt    `xml:"w:szCs,omitempty"` // Complex script size
 	Underline *Underline `xml:"w:u,omitempty"`
 	Highlight *Highlight `xml:"w:highlight,omitempty"`
+	Shading   *Shading   `xml:"w:shd,omitempty"`
 	Lang      *Language  `xml:"w:lang,omitempty"`
 }
 

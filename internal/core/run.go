@@ -31,6 +31,8 @@ type run struct {
 	caps       bool
 	capsSet    bool
 	highlight  domain.HighlightColor
+	shading    domain.Color
+	shadingSet bool
 	language   *domain.Language
 	fields     []domain.Field     // Fields embedded in this run
 	breaks     []domain.BreakType // Breaks in this run
@@ -194,6 +196,18 @@ func (r *run) SetHighlight(color domain.HighlightColor) error {
 			"invalid highlight color")
 	}
 	r.highlight = color
+	return nil
+}
+
+// Shading returns the run background fill and whether one was set.
+func (r *run) Shading() (domain.Color, bool) {
+	return r.shading, r.shadingSet
+}
+
+// SetShading sets the run background fill.
+func (r *run) SetShading(fill domain.Color) error {
+	r.shading = fill
+	r.shadingSet = true
 	return nil
 }
 

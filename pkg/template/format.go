@@ -9,7 +9,7 @@ package template
 import "github.com/mmonterroca/docxgo/v2/domain"
 
 // formatsEqual returns true if two runs have identical visible formatting.
-// It compares the 9 visual formatting attributes plus Language — not
+// It compares the 10 visual formatting attributes plus Language — not
 // visible, but ConsolidateRuns must not merge two runs with different
 // language overrides, since the merge keeps only the leader's formatting
 // (see ConsolidateRuns) and silently discarding one run's Language would
@@ -28,7 +28,16 @@ func formatsEqual(a, b domain.Run) bool {
 		a.Caps() == b.Caps() &&
 		capsSetOf(a) == capsSetOf(b) &&
 		a.Highlight() == b.Highlight() &&
+		shadingEqual(a, b) &&
 		languagesEqual(a.Language(), b.Language())
+}
+
+// shadingEqual reports whether both runs have the same fill, or neither has
+// one: an explicit black fill differs from no fill.
+func shadingEqual(a, b domain.Run) bool {
+	fillA, setA := a.Shading()
+	fillB, setB := b.Shading()
+	return setA == setB && fillA == fillB
 }
 
 // capsExplicitSetter mirrors internal/serializer's capsSetter: it exposes
